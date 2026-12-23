@@ -443,6 +443,19 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .dc-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:7px;flex:none;background:var(--bg-elev)}
 .dc-foot .btn-ghost,.dc-foot .btn-accent{flex:1;justify-content:center;padding:8px 6px}
 
+/* Image Trace → SVG */
+.tr-layout{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(280px,.72fr);gap:14px;height:100%;min-height:0}
+.tr-stage-wrap{position:relative;line-height:0;box-shadow:var(--shadow-3);border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;background:repeating-conic-gradient(#1d212b 0% 25%,#171a22 0% 50%) 50%/18px 18px}
+.tr-stage-wrap[data-bg=light]{background:#f2f4f8}
+.tr-stage-wrap[data-bg=dark]{background:#0c0d10}
+.tr-layer{display:block;max-width:100%;max-height:calc(100vh - 300px)}
+.tr-svg-wrap svg{display:block;width:100%;height:auto;max-height:calc(100vh - 300px)}
+.tr-layer[hidden]{display:none}
+.tr-stage-wrap[data-view=compare] .tr-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tr-stage-wrap[data-view=compare] #trOrigImg{opacity:.55}
+.tr-stage-wrap[data-view=compare] #trSvgWrap{opacity:.85}
+.tr-stage-wrap[data-view=compare] .tr-svg-wrap svg{width:100%;height:100%}
+
 /* Palette view */
 .palettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:15px}
 .pal-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
@@ -518,6 +531,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
   .dc-modes{flex-direction:row;flex-wrap:wrap}
   .dc-mode{flex:1 1 130px}
   .dc-stage,.dc-layer-panel{min-height:420px}
+  .tr-layout{grid-template-columns:1fr;height:auto}
 }
 @media (max-width:640px){
   .view{padding:16px 12px 26px}
@@ -572,6 +586,10 @@ button:disabled{opacity:.42;cursor:not-allowed}
       <button class="nav-item" data-view="decompose">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
         <span>图层拆解</span>
+      </button>
+      <button class="nav-item" data-view="trace">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3 3 20h18L12 3Z"/><path d="M8 14h8"/><circle cx="12" cy="9.5" r="1.3"/></svg>
+        <span>图画转 SVG</span>
       </button>
       <button class="nav-item" data-view="generator">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg>
@@ -890,6 +908,89 @@ button:disabled{opacity:.42;cursor:not-allowed}
       </div>
     </section>
 
+    <!-- Image Trace → SVG -->
+    <section class="view" id="view-trace" hidden>
+      <div class="tr-layout">
+        <aside class="dc-side">
+          <div class="dc-drop" id="trDrop" role="button" tabindex="0" aria-label="上传图片描摹为 SVG">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <strong>上传图片</strong>
+            <span>点击或拖拽 · PNG/JPG/WebP</span>
+          </div>
+          <div>
+            <div class="dc-sec-title" style="margin-bottom:8px">描摹模式</div>
+            <div class="dc-modes">
+              <button class="dc-mode active" data-trmode="color">彩色<small>按颜色聚类生成矢量色块</small></button>
+              <button class="dc-mode" data-trmode="bw">黑白<small>二值化轮廓 · Logo / 印章</small></button>
+              <button class="dc-mode" data-trmode="gray">灰度<small>多阶灰调 · 照片转矢量</small></button>
+              <button class="dc-mode" data-trmode="line">线稿<small>边缘提取 · 手绘 / 描边</small></button>
+            </div>
+          </div>
+          <div>
+            <div class="dc-sec-title" style="margin-bottom:8px">描摹参数</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="dc-field" id="trKField"><label>颜色数量 <b id="trKVal">6</b></label><input type="range" id="trK" min="2" max="16" step="1" value="6" /></div>
+              <div class="dc-field" id="trThreshField"><label>黑白阈值 <b id="trThreshVal">128</b></label><input type="range" id="trThresh" min="40" max="215" step="1" value="128" /></div>
+              <div class="dc-field"><label>路径简化 <b id="trSmoothVal">3</b></label><input type="range" id="trSmooth" min="0" max="10" step="1" value="3" /></div>
+              <div class="dc-field"><label>忽略噪点 <b id="trNoiseVal">6</b></label><input type="range" id="trNoise" min="0" max="40" step="1" value="6" /></div>
+              <div class="dc-field"><label>描边宽度 <b id="trStrokeVal">0</b></label><input type="range" id="trStroke" min="0" max="4" step="0.5" value="0" /></div>
+              <label style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-2);cursor:pointer"><input type="checkbox" id="trIgnoreWhite" style="accent-color:var(--accent)"/>忽略白色底色<small style="color:var(--text-3)">(透明背景)</small></label>
+              <label style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-2);cursor:pointer"><input type="checkbox" id="trCurve" checked style="accent-color:var(--accent)"/>平滑曲线<small style="color:var(--text-3)">(贝塞尔拟合)</small></label>
+            </div>
+          </div>
+          <button class="btn-accent" id="trRun" style="justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 20h18L12 3Z"/><path d="M8 14h8"/></svg>描摹为 SVG</button>
+          <div class="dc-sec-title" id="trInfo" style="color:var(--text-2);line-height:1.6">上传图片后自动描摹为矢量路径</div>
+        </aside>
+
+        <div class="panel dc-stage">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot"></span><span id="trTitle">矢量预览</span></div>
+            <div class="panel-head-spacer"></div>
+            <span class="panel-sub" id="trDim">—</span>
+          </div>
+          <div class="dc-preview-scroll" id="trPreviewScroll">
+            <div class="tr-stage-wrap" id="trStageWrap" hidden>
+              <img id="trOrigImg" class="tr-layer" alt="" hidden />
+              <div id="trSvgWrap" class="tr-layer tr-svg-wrap"></div>
+            </div>
+            <div class="empty" id="trEmpty" style="min-width:260px">
+              <strong>把图画描摹成矢量 SVG</strong>
+              <span>类似 Illustrator 的图像描摹：颜色聚类 + 轮廓追踪 + 路径简化<br/>输出可无限缩放、可编辑的 SVG 路径</span>
+            </div>
+          </div>
+          <div class="dc-toolbar">
+            <button class="tool-pill active" data-trview="trace">描摹结果</button>
+            <button class="tool-pill" data-trview="original">原图</button>
+            <button class="tool-pill" data-trview="compare">叠加对比</button>
+            <span class="spacer"></span>
+            <span style="font-size:10.5px;color:var(--text-3)">底</span>
+            <button class="tool-pill active" data-trbg="checker" title="棋盘格底色">▦</button>
+            <button class="tool-pill" data-trbg="light" title="浅色底色">□</button>
+            <button class="tool-pill" data-trbg="dark" title="深色底色">■</button>
+          </div>
+        </div>
+
+        <div class="panel dc-layer-panel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="dot"></span><span>SVG 代码</span></div>
+            <div class="panel-head-spacer"></div>
+            <span class="panel-sub" id="trPathCount">0 条路径</span>
+          </div>
+          <div class="tabs" id="trTabs">
+            <button class="tab active" data-trtab="svg">SVG</button>
+            <button class="tab" data-trtab="css">CSS</button>
+            <button class="tab" data-trtab="html">HTML</button>
+          </div>
+          <div class="code-wrap"><pre id="trCodeOut"><code></code></pre></div>
+          <div class="dc-foot">
+            <button class="btn-ghost" id="trCopy" style="min-height:34px;font-size:12px">复制代码</button>
+            <button class="btn-ghost" id="trDownload" style="min-height:34px;font-size:12px">下载 SVG</button>
+            <button class="btn-accent" id="trSave" style="min-height:34px;font-size:12px">存入设计库</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Favorites -->
     <section class="view" id="view-fav" hidden>
       <div class="toolbar reveal"><h1 style="font-size:16px;margin:0">我的收藏</h1><span style="color:var(--text-3);font-size:12px">星标常用素材，随手取用</span></div>
@@ -915,6 +1016,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 <input type="file" id="fileInput" accept=".sketch,image/png,image/jpeg,image/webp,image/svg+xml,image/gif" multiple hidden />
 <input type="file" id="dcInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+<input type="file" id="trInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
 
 <script>/* JSZip 3.10.1 (MIT) - 内联以支持离线解析 .sketch */
 /*!
@@ -1282,6 +1384,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     slice: ['切图转码','SLICE → CODE','studio'],
     sketch: ['Sketch 转码','SKETCH → CODE','sketch'],
     decompose: ['图层拆解','IMAGE → LAYERS','decompose'],
+    trace: ['图画转 SVG','IMAGE TRACE → SVG','trace'],
     generator: ['素材工坊','GRAPHIC GENERATORS','generator'],
     palettes: ['色板 & Tokens','COLOR SYSTEM','palettes'],
     fav: ['我的收藏','FAVORITES','fav'],
@@ -1290,12 +1393,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     state.view = v;
     const [title,tag,section] = VIEWS[v];
     $('#viewTitle').textContent = title; $('#viewTag').textContent = tag;
-    ['library','studio','palettes','fav','sketch','generator','decompose'].forEach(s => $('#view-'+s).hidden = (s!==section));
+    ['library','studio','palettes','fav','sketch','generator','decompose','trace'].forEach(s => $('#view-'+s).hidden = (s!==section));
     $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === (v==='slice'?'studio':v)));
     if (v === 'palettes') renderPalettes();
     if (v === 'library' || v === 'fav') renderLibrary();
     if (v === 'studio' || v === 'slice') renderStudio();
     if (v === 'sketch') renderSketch();
+    if (v === 'trace') trRender();
   }
 
   function renderStudio() {
@@ -3010,6 +3114,259 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     dcSeedExample();
   }
 
+  /* ============================================================
+     图画转 SVG · Image Trace（类 Adobe Illustrator 图像描摹）
+     颜色量化 → 二值掩膜 → 轮廓追踪 → Douglas-Peucker 简化 → 贝塞尔拟合
+     ============================================================ */
+  state.tr={ img:null, name:'', w:0, h:0, data:null, mode:'color', k:6, thresh:128, smooth:3, noise:6, stroke:0, ignoreWhite:false, curve:true, view:'trace', bg:'checker', tab:'svg', svg:'', paths:0 };
+  function trLum(r,g,b){ return 0.299*r+0.587*g+0.114*b; }
+  function trKMeans(data,k){
+    const N=data.length/4, step=Math.max(1,Math.floor(N/7000)), samples=[];
+    for(let i=0;i<N;i+=step){ const o=i*4; if(data[o+3]<20)continue; samples.push([data[o],data[o+1],data[o+2]]); }
+    if(!samples.length) return { centers:[[0,0,0]], labels:new Int32Array(N).fill(-1) };
+    k=Math.min(k,samples.length);
+    const centers=[samples[0].slice()];
+    while(centers.length<k){
+      let best=samples[0],bd=-1;
+      for(const s of samples){ let d=Infinity; for(const c of centers) d=Math.min(d,(s[0]-c[0])**2+(s[1]-c[1])**2+(s[2]-c[2])**2); if(d>bd){bd=d;best=s;} }
+      centers.push(best.slice());
+    }
+    const labels=new Int32Array(N).fill(-1);
+    for(let it=0;it<10;it++){
+      const acc=centers.map(()=>[0,0,0,0]);
+      for(let i=0;i<N;i++){
+        const o=i*4; if(data[o+3]<20){labels[i]=-1;continue;}
+        let bi=0,bd=Infinity;
+        for(let c=0;c<k;c++){ const d=(data[o]-centers[c][0])**2+(data[o+1]-centers[c][1])**2+(data[o+2]-centers[c][2])**2; if(d<bd){bd=d;bi=c;} }
+        labels[i]=bi; acc[bi][0]+=data[o];acc[bi][1]+=data[o+1];acc[bi][2]+=data[o+2];acc[bi][3]++;
+      }
+      for(let c=0;c<k;c++) if(acc[c][3]) centers[c]=[acc[c][0]/acc[c][3],acc[c][1]/acc[c][3],acc[c][2]/acc[c][3]];
+    }
+    return { centers, labels };
+  }
+  // 边界追踪：前景始终在右侧，提取闭合轮廓环（外轮廓顺时针、孔洞逆时针）
+  function trContours(mask,w,h){
+    const edges=new Map();
+    const add=(x1,y1,x2,y2)=>{ const k=x1+','+y1; let a=edges.get(k); if(!a){a=[];edges.set(k,a);} a.push([x2,y2]); };
+    const fg=(x,y)=> (x>=0&&x<w&&y>=0&&y<h)?mask[y*w+x]:0;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      if(!mask[y*w+x]) continue;
+      if(!fg(x,y-1)) add(x,y,x+1,y);
+      if(!fg(x+1,y)) add(x+1,y,x+1,y+1);
+      if(!fg(x,y+1)) add(x+1,y+1,x,y+1);
+      if(!fg(x-1,y)) add(x,y+1,x,y);
+    }
+    const loops=[];
+    for(const [start,arr] of edges){
+      while(arr.length){
+        const first=arr.pop(), sx=+start.split(',')[0], sy=+start.split(',')[1];
+        const pts=[[sx,sy]]; let cur=first, guard=0;
+        while(guard++<300000){
+          if(cur[0]===sx&&cur[1]===sy) break;
+          pts.push(cur);
+          const nx=edges.get(cur[0]+','+cur[1]);
+          if(!nx||!nx.length) break;
+          cur=nx.pop();
+        }
+        if(pts.length>=3) loops.push(pts);
+      }
+    }
+    return loops;
+  }
+  function trDP(pts,eps){
+    if(pts.length<4||eps<=0) return pts;
+    const n=pts.length; let i1=0,bd=-1;
+    for(let i=1;i<n;i++){ const d=(pts[i][0]-pts[0][0])**2+(pts[i][1]-pts[0][1])**2; if(d>bd){bd=d;i1=i;} }
+    const simp=arr=>{
+      if(arr.length<=2) return arr;
+      const a=arr[0],b=arr[arr.length-1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
+      let md=-1,mi=0;
+      for(let i=1;i<arr.length-1;i++){ const d=Math.abs(dy*arr[i][0]-dx*arr[i][1]+b[0]*a[1]-b[1]*a[0])/len; if(d>md){md=d;mi=i;} }
+      if(md>eps){ const L=simp(arr.slice(0,mi+1)),R=simp(arr.slice(mi)); return L.slice(0,-1).concat(R); }
+      return [a,b];
+    };
+    const A=simp(pts.slice(0,i1+1)), B=simp(pts.slice(i1).concat([pts[0]]));
+    return A.slice(0,-1).concat(B.slice(0,-1));
+  }
+  function trArea(pts){ let a=0; for(let i=0;i<pts.length;i++){ const p=pts[i],q=pts[(i+1)%pts.length]; a+=p[0]*q[1]-q[0]*p[1]; } return Math.abs(a)/2; }
+  function trPathD(pts,curve){
+    const n=pts.length; if(n<3) return '';
+    const f=v=>v.toFixed(1);
+    if(!curve) return 'M'+pts.map(p=>f(p[0])+' '+f(p[1])).join('L')+'Z';
+    const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2], m0=mid(pts[n-1],pts[0]);
+    let d=`M${f(m0[0])} ${f(m0[1])}`;
+    for(let i=0;i<n;i++){ const c=pts[i],m=mid(c,pts[(i+1)%n]); d+=` Q${f(c[0])} ${f(c[1])} ${f(m[0])} ${f(m[1])}`; }
+    return d+'Z';
+  }
+  function trVectorize(){
+    const tr=state.tr; if(!tr.data) return;
+    const { data, w, h, mode, k, thresh, smooth, noise, ignoreWhite, stroke, curve }=tr;
+    const N=w*h, labels=new Int32Array(N), palette=new Map();
+    const eps=smooth*0.9, minArea=noise*10;
+    if(mode==='color'){
+      const km=trKMeans(data,k);
+      km.centers.forEach((c,i)=>palette.set(i,toHex(c[0],c[1],c[2])));
+      for(let i=0;i<N;i++){
+        const o=i*4, r=data[o],g=data[o+1],b=data[o+2];
+        if(data[o+3]<20){ labels[i]=-1; continue; }
+        if(ignoreWhite && trLum(r,g,b)>235 && Math.max(r,g,b)-Math.min(r,g,b)<32){ labels[i]=-1; continue; }
+        labels[i]=km.labels[i];
+      }
+    } else if(mode==='gray'){
+      const lv=Math.max(2,k);
+      for(let i=0;i<N;i++){
+        const o=i*4, r=data[o],g=data[o+1],b=data[o+2];
+        if(data[o+3]<20){ labels[i]=-1; continue; }
+        const L=trLum(r,g,b);
+        if(ignoreWhite && L>235){ labels[i]=-1; continue; }
+        const idx=Math.round(L/255*(lv-1)); labels[i]=idx;
+        const gv=Math.round(idx/(lv-1)*255); palette.set(idx,toHex(gv,gv,gv));
+      }
+    } else if(mode==='bw'){
+      palette.set(0,'#ffffff'); palette.set(1,'#111318');
+      for(let i=0;i<N;i++){
+        const o=i*4, L=trLum(data[o],data[o+1],data[o+2]);
+        if(data[o+3]<20 || (ignoreWhite && L>235)){ labels[i]=-1; continue; }
+        labels[i]=L<thresh?1:0;
+      }
+    } else { // line · Sobel 边缘
+      const gray=new Float32Array(N);
+      for(let i=0;i<N;i++){ const o=i*4; gray[i]=trLum(data[o],data[o+1],data[o+2]); }
+      const et=thresh*2.1;
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+        const i=y*w+x; if(data[i*4+3]<20){labels[i]=-1;continue;}
+        const gx=(x>0&&x<w-1)?(-gray[i-w-1]-2*gray[i-1]-gray[i+w-1]+gray[i-w+1]+2*gray[i+1]+gray[i+w+1]):0;
+        const gy=(y>0&&y<h-1)?(-gray[i-w-1]-2*gray[i-w]-gray[i-w+1]+gray[i+w-1]+2*gray[i+w]+gray[i+w+1]):0;
+        labels[i]=(Math.hypot(gx,gy)>et)?1:-1;
+      }
+      palette.set(1,'#111318');
+    }
+    const groups=new Map(); let pathCount=0;
+    for(const [label,color] of palette){
+      if(label<0) continue;
+      const mask=new Uint8Array(N); let any=false;
+      for(let i=0;i<N;i++) if(labels[i]===label){ mask[i]=1; any=true; }
+      if(!any) continue;
+      const loops=trContours(mask,w,h);
+      const ds=[];
+      for(const loop of loops){
+        if(trArea(loop)<minArea) continue;
+        const sp=trDP(loop,eps);
+        const d=trPathD(sp,curve);
+        if(d){ ds.push(d); pathCount++; }
+      }
+      if(ds.length) groups.set(color,ds);
+    }
+    const parts=[];
+    for(const [color,ds] of groups) parts.push(`<path d="${ds.join(' ')}" fill="${color}" fill-rule="evenodd"${mode==='line'?'':' stroke="'+color+'" stroke-width="'+stroke+'" stroke-linejoin="round"'}/>`);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${tr.origW||w}" height="${tr.origH||h}" viewBox="0 0 ${w} ${h}">${parts.join('')}</svg>`;
+    tr.svg=svg; tr.paths=pathCount;
+    trRender();
+    $('#trInfo').innerHTML=`描摹完成 · ${pathCount} 条路径 · ${groups.size} 种颜色<br/><span style="color:var(--text-3)">矢量可无限缩放 · 支持复制 / 下载 / 存入设计库</span>`;
+  }
+  function trRender(){
+    const tr=state.tr;
+    $('#trStageWrap').hidden=!tr.svg; $('#trEmpty').hidden=!!tr.svg;
+    if(tr.svg){
+      $('#trSvgWrap').innerHTML=tr.svg;
+      $('#trOrigImg').src=tr.dataUrl||'';
+      $('#trStageWrap').dataset.bg=tr.bg; $('#trStageWrap').dataset.view=tr.view;
+      $('#trOrigImg').hidden=!(tr.view==='original'||tr.view==='compare');
+      $('#trSvgWrap').hidden=tr.view==='original';
+      $('#trTitle').textContent={trace:'矢量描摹',original:'原始图片',compare:'原图 / 矢量叠加'}[tr.view]||'矢量预览';
+      $('#trDim').textContent=`${tr.origW||tr.w} × ${tr.origH||tr.h}px`;
+      $('#trPathCount').textContent=`${tr.paths} 条路径`;
+    }
+    const ss=tr.svg||'<!-- 上传图片后描摹生成 SVG -->';
+    const css=tr.svg?`.trace-art {\n  background: url("data:image/svg+xml,${encodeURIComponent(tr.svg.replace(/\s+/g,' ').trim())}") center/contain no-repeat;\n  width: ${tr.origW||tr.w}px;\n  height: ${tr.origH||tr.h}px;\n}`:'/* 上传图片后描摹生成 CSS */';
+    const html=tr.svg?`<img src="trace.svg" alt="${esc(tr.name||'描摹矢量图')}" />\n\n<!-- 或直接内联上方 SVG 代码 -->`:'<!-- 上传图片后描摹生成 HTML -->';
+    const map={svg:ss,css,html}; tr.rawCode=map[tr.tab];
+    $$('#trTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.trtab===tr.tab));
+    $('#trCodeOut').innerHTML='<code>'+highlight(tr.rawCode)+'</code>';
+  }
+  function trLoadFile(file,silent){
+    loadImage(file).then(img=>{
+      const max=380, s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+      const w=Math.max(1,Math.round(img.naturalWidth*s)), h=Math.max(1,Math.round(img.naturalHeight*s));
+      const c=document.createElement('canvas'); c.width=w; c.height=h;
+      const g=c.getContext('2d'); g.drawImage(img,0,0,w,h);
+      const tr=state.tr;
+      tr.img=img; tr.name=file.name.replace(/\.[^.]+$/,''); tr.w=w; tr.h=h;
+      tr.origW=img.naturalWidth; tr.origH=img.naturalHeight;
+      tr.data=g.getImageData(0,0,w,h).data; tr.dataUrl=c.toDataURL('image/png');
+      trVectorize();
+      if(!silent) toast('已描摹为 SVG');
+    }).catch(()=>toast('图片读取失败','info'));
+  }
+  function trSyncParams(){
+    const m=state.tr.mode;
+    $('#trKField').hidden=!(m==='color'||m==='gray');
+    $('#trThreshField').hidden=m!=='bw'&&m!=='line';
+  }
+  function bindTrace(){
+    $('#trDrop').addEventListener('click',()=>$('#trInput').click());
+    $('#trDrop').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#trInput').click();} });
+    $('#trInput').addEventListener('change',e=>{ if(e.target.files[0]) trLoadFile(e.target.files[0]); e.target.value=''; });
+    $$('[data-trmode]').forEach(b=>b.addEventListener('click',()=>{
+      state.tr.mode=b.dataset.trmode;
+      $$('[data-trmode]').forEach(x=>x.classList.toggle('active',x===b));
+      trSyncParams(); if(state.tr.data) trVectorize();
+    }));
+    const bindRange=(id,val,key)=>{ $(id).addEventListener('input',e=>{ state.tr[key]=+e.target.value; $(val).textContent=e.target.value; if(state.tr.data) trVectorize(); }); };
+    bindRange('#trK','#trKVal','k'); bindRange('#trThresh','#trThreshVal','thresh');
+    bindRange('#trSmooth','#trSmoothVal','smooth'); bindRange('#trNoise','#trNoiseVal','noise');
+    bindRange('#trStroke','#trStrokeVal','stroke');
+    $('#trIgnoreWhite').addEventListener('change',e=>{ state.tr.ignoreWhite=e.target.checked; if(state.tr.data) trVectorize(); });
+    $('#trCurve').addEventListener('change',e=>{ state.tr.curve=e.target.checked; if(state.tr.data) trVectorize(); });
+    $('#trRun').addEventListener('click',()=>{ if(state.tr.data) { trVectorize(); toast('已重新描摹'); } else $('#trInput').click(); });
+    $$('[data-trview]').forEach(b=>b.addEventListener('click',()=>{
+      state.tr.view=b.dataset.trview;
+      $$('[data-trview]').forEach(x=>x.classList.toggle('active',x===b));
+      trRender();
+    }));
+    $$('[data-trbg]').forEach(b=>b.addEventListener('click',()=>{
+      state.tr.bg=b.dataset.trbg;
+      $$('[data-trbg]').forEach(x=>x.classList.toggle('active',x===b));
+      trRender();
+    }));
+    $$('#trTabs .tab').forEach(b=>b.addEventListener('click',()=>{ state.tr.tab=b.dataset.trtab; trRender(); }));
+    $('#trCopy').addEventListener('click',async()=>{ if(!state.tr.rawCode)return; await copyText(state.tr.rawCode); toast('代码已复制到剪贴板'); });
+    $('#trDownload').addEventListener('click',()=>{
+      if(!state.tr.svg) return;
+      downloadText(state.tr.svg, `${state.tr.name||'trace'}.svg`); toast('已下载 SVG');
+    });
+    $('#trSave').addEventListener('click',async()=>{
+      if(!state.tr.svg) return;
+      const blob=new Blob([state.tr.svg],{type:'image/svg+xml'});
+      const url=URL.createObjectURL(blob);
+      let thumb=blob,palette=[],avg='#161920';
+      try{ const im=await loadImage(blob); const ex=extractPalette(im); palette=ex.palette; avg=ex.avg; thumb=await blobOfCanvas(canvasOf(im,400)); }
+      catch(e){ palette=['#c8ff4d','#5eead4']; }
+      URL.revokeObjectURL(url);
+      const asset={ id:uid(), name:`${state.tr.name||'图画'} · 描摹SVG`, kind:'slice', mime:'image/svg+xml',
+        width:state.tr.origW||state.tr.w, height:state.tr.origH||state.tr.h, size:blob.size, blob, thumb,
+        palette:palette.length?palette:['#c8ff4d','#5eead4'], avg, tags:['图画转SVG','矢量'], fav:false,
+        createdAt:Date.now(), boxes:[] };
+      await dbPut(asset); state.assets.unshift(asset); refreshAll(); toast('已存入设计库');
+    });
+    $('#view-trace').addEventListener('dragover',e=>e.preventDefault());
+    $('#view-trace').addEventListener('drop',e=>{
+      if(state.view!=='trace'||!e.dataTransfer?.files?.length)return;
+      const f=[...e.dataTransfer.files].find(x=>x.type.startsWith('image/'));
+      if(f) trLoadFile(f);
+    });
+    trSyncParams();
+    // 种子示例：彩色几何构成，进视图即可看到描摹效果
+    const c=makeCanvas(360,260,(g,w,h)=>{
+      g.fillStyle='#f4f6fb'; g.fillRect(0,0,w,h);
+      g.fillStyle='#1a1d26'; g.beginPath(); g.arc(120,120,74,0,7); g.fill();
+      g.fillStyle='#c8ff4d'; rr(g,178,52,120,120,22); g.fill();
+      g.fillStyle='#ff7a6b'; g.beginPath(); g.moveTo(80,235); g.lineTo(180,150); g.lineTo(270,235); g.closePath(); g.fill();
+      g.fillStyle='#5eead4'; g.beginPath(); g.arc(120,120,26,0,7); g.fill();
+    });
+    blobOfCanvas(c).then(b=>trLoadFile(new File([b],'示例 · 几何描摹.png',{type:'image/png'}),true));
+  }
+
   /* ---------- Events ---------- */
   function bindEvents() {
     // Navigation
@@ -3028,7 +3385,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     window.addEventListener('dragenter', e=>{ if(!e.dataTransfer?.types?.includes('Files'))return; e.preventDefault(); dragDepth++; $('#dragVeil').hidden=false; });
     window.addEventListener('dragover', e=>{ if(e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
     window.addEventListener('dragleave', e=>{ e.preventDefault(); dragDepth=Math.max(0,dragDepth-1); if(!dragDepth) $('#dragVeil').hidden=true; });
-    window.addEventListener('drop', e=>{ e.preventDefault(); dragDepth=0; $('#dragVeil').hidden=true; if(state.view==='decompose')return; if(e.dataTransfer?.files?.length) importFiles(e.dataTransfer.files); });
+    window.addEventListener('drop', e=>{ e.preventDefault(); dragDepth=0; $('#dragVeil').hidden=true; if(state.view==='decompose'||state.view==='trace')return; if(e.dataTransfer?.files?.length) importFiles(e.dataTransfer.files); });
 
     // Search & sort & filters
     $('#searchInput').addEventListener('input', e=>{ state.query=e.target.value; renderLibrary(); });
@@ -3195,6 +3552,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     bindEvents();
     bindGenerator();
     bindDecompose();
+    bindTrace();
     refreshAll();
     // Orchestrated entry
     requestAnimationFrame(()=>$$('.reveal').forEach(el=>el.classList.add('in')));
