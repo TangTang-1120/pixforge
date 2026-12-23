@@ -364,6 +364,16 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .sk-node:hover{outline:1.5px dashed rgba(200,255,77,.85);outline-offset:-1px}
 .sk-node.sel{outline:2px solid var(--accent);outline-offset:-1px;z-index:99!important}
 .sk-layer-tree{border-top:1px solid var(--line);background:var(--bg-elev);flex:none;max-height:190px;overflow:auto;padding:10px 15px}
+.sk-all-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-content:start;width:100%;padding:4px 0}
+.sk-all-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;cursor:pointer;transition:all var(--dur-fast)}
+.sk-all-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-2)}
+.sk-all-thumb{height:150px;display:grid;place-items:center;overflow:hidden;padding:12px;background:repeating-conic-gradient(#1d212b 0% 25%,#171a22 0% 50%) 50%/14px 14px}
+.sk-all-thumb .sk-mini-wrap{position:relative;box-shadow:var(--shadow-1);line-height:0;flex:none}
+.sk-all-thumb .sk-mini{position:relative;overflow:hidden;transform-origin:top left}
+.sk-all-cap{padding:8px 10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sk-all-cap strong{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-all-cap span{font-family:var(--font-mono);font-size:10px;color:var(--text-3);flex:none}
+.sk-board-chip.all-chip{background:var(--surface-3);color:var(--accent);border-color:rgba(200,255,77,.3)}
 .sk-tree-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--text-2);transition:background var(--dur-fast)}
 .sk-tree-row:hover{background:var(--surface-2);color:var(--text)}
 .sk-tree-row.sel{background:var(--accent-soft);color:var(--accent)}
@@ -455,6 +465,12 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .tr-stage-wrap[data-view=compare] #trOrigImg{opacity:.55}
 .tr-stage-wrap[data-view=compare] #trSvgWrap{opacity:.85}
 .tr-stage-wrap[data-view=compare] .tr-svg-wrap svg{width:100%;height:100%}
+.tr-thresh{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.tr-thresh-row{display:flex;align-items:center;gap:8px}
+.tr-thresh-row>span{font-size:11.5px;color:var(--text);font-weight:600;flex:none}
+.tr-thresh-row input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:22px;cursor:pointer}
+.tr-thresh-row output{font-family:var(--font-mono);font-size:12px;color:var(--text);background:var(--bg-elev);border:1px solid var(--line-strong);border-radius:6px;padding:3px 7px;min-width:42px;text-align:center;flex:none}
+.tr-thresh-scale{display:flex;justify-content:space-between;padding:1px 56px 0 30px;font-size:10px;color:var(--text-3)}
 
 /* Palette view */
 .palettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:15px}
@@ -927,14 +943,24 @@ button:disabled{opacity:.42;cursor:not-allowed}
             </div>
           </div>
           <div>
+            <div class="dc-sec-title" style="margin-bottom:8px">阈值 · 细节度 <span style="color:var(--accent);letter-spacing:.02em">AI IMAGE TRACE</span></div>
+            <div class="tr-thresh">
+              <div class="tr-thresh-row">
+                <span>阈值</span>
+                <input type="range" id="trThresh" min="0" max="255" step="1" value="128" />
+                <output id="trThreshVal">128</output>
+              </div>
+              <div class="tr-thresh-scale"><span>较少</span><span>较多</span></div>
+            </div>
+          </div>
+          <div>
             <div class="dc-sec-title" style="margin-bottom:8px">描摹参数</div>
             <div style="display:flex;flex-direction:column;gap:10px">
-              <div class="dc-field" id="trKField"><label>颜色数量 <b id="trKVal">6</b></label><input type="range" id="trK" min="2" max="16" step="1" value="6" /></div>
-              <div class="dc-field" id="trThreshField"><label>黑白阈值 <b id="trThreshVal">128</b></label><input type="range" id="trThresh" min="40" max="215" step="1" value="128" /></div>
-              <div class="dc-field"><label>路径简化 <b id="trSmoothVal">3</b></label><input type="range" id="trSmooth" min="0" max="10" step="1" value="3" /></div>
-              <div class="dc-field"><label>忽略噪点 <b id="trNoiseVal">6</b></label><input type="range" id="trNoise" min="0" max="40" step="1" value="6" /></div>
+              <div class="dc-field" id="trKField"><label>颜色数量 <b id="trKVal">8</b></label><input type="range" id="trK" min="2" max="24" step="1" value="8" /></div>
+              <div class="dc-field"><label>路径简化 <b id="trSmoothVal">1</b></label><input type="range" id="trSmooth" min="0" max="10" step="1" value="1" /></div>
+              <div class="dc-field"><label>忽略噪点 <b id="trNoiseVal">2</b></label><input type="range" id="trNoise" min="0" max="40" step="1" value="2" /></div>
               <div class="dc-field"><label>描边宽度 <b id="trStrokeVal">0</b></label><input type="range" id="trStroke" min="0" max="4" step="0.5" value="0" /></div>
-              <label style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-2);cursor:pointer"><input type="checkbox" id="trIgnoreWhite" style="accent-color:var(--accent)"/>忽略白色底色<small style="color:var(--text-3)">(透明背景)</small></label>
+              <label style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-2);cursor:pointer"><input type="checkbox" id="trIgnoreWhite" checked style="accent-color:var(--accent)"/>忽略白色底色<small style="color:var(--text-3)">(透明背景)</small></label>
               <label style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-2);cursor:pointer"><input type="checkbox" id="trCurve" checked style="accent-color:var(--accent)"/>平滑曲线<small style="color:var(--text-3)">(贝塞尔拟合)</small></label>
             </div>
           </div>
@@ -1370,7 +1396,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function openInStudio(id, silent) {
     const a = state.assets.find(x=>x.id===id); if (!a) return;
     state.currentId = id; state.selectedBoxId = (a.boxes&&a.boxes[0] ? a.boxes[0].id : null);
-    if (a.kind === 'sketch') { switchView('sketch'); state.sketchId = id; renderSketch(); }
+    if (a.kind === 'sketch') { state.sketchId = id; state.skBoardIdx='all'; switchView('sketch'); renderSketch(); }
     else if (a.kind === 'slice') { switchView('slice'); }
     else { switchView('studio'); }
     renderStudio();
@@ -1893,14 +1919,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const pf=zip.file(ref) || zip.file(ref.replace(/\.json$/i,'')+'.json'); if(!pf) continue;
       const page=JSON.parse(await pf.async('string'));
       const roots=page.layers||[];
-      let abs=roots.filter(l=>l._class==='artboard');
+      // 递归识别全部画板（含嵌套在 group 内的 artboard），按出现顺序
+      let abs=[];
+      (function collect(list){ (list||[]).forEach(l=>{
+        if(l._class==='artboard') abs.push(l);
+        else if(l.layers) collect(l.layers);
+      }); })(roots);
       if(!abs.length && roots.length) abs=[{ _class:'artboard', name:page.name||'Page', frame:skBounds(roots), layers:roots, style:{} }];
       for(const ab of abs){
         const f=ab.frame||{x:0,y:0,width:0,height:0};
         const nodes=[];
         for(const l of (ab.layers||[])) normalizeSketchLayer(l,f.x||0,f.y||0,images,nodes);
         const bg=skStyleOf(ab,f.width||0,f.height||0);
-        artboards.push({ name:ab.name||'Artboard', w:Math.round(f.width||0), h:Math.round(f.height||0), bg:bg.bg||'#FFFFFF', bgColor:bg.bgColor, nodes });
+        artboards.push({ name:ab.name||'Artboard', page:page.name||'Page', w:Math.round(f.width||0), h:Math.round(f.height||0), bg:bg.bg||'#FFFFFF', bgColor:bg.bgColor, nodes });
         layerCount+=nodes.length;
         for(const n of nodes){
           if(n.bgColor) colorFreq.set(n.bgColor,(colorFreq.get(n.bgColor)||0)+1);
@@ -1976,7 +2007,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       return out.join('\n').replace(/\n\n$/,'');
     }
     if(tab==='react'){
-      const comp=toPascal(ab.name.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]+/g,' '))||'Artboard';
+      const comp=(()=>{ const c=toPascal(ab.name.replace(/[^a-zA-Z0-9]+/g,' ')); return (c&&!/^[0-9]/.test(c))?c:'Artboard'; })();
       const out=[`export default function ${comp}() {`,'  return (',`    <section className="${rootCls}" style={{ position:'relative', width:${ab.w}, height:${ab.h}, background:'${ab.bg}', overflow:'hidden' }}>`];
       nodes.forEach((n,i)=>{
         const cls=skCls(bi,i), st=skNodeStyle(n);
@@ -2023,7 +2054,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function currentSketch(){ return state.assets.find(a=>a.id===state.sketchId && a.kind==='sketch') || null; }
   function openSketch(id, silent){
     const a=state.assets.find(x=>x.id===id && x.kind==='sketch'); if(!a) return;
-    state.sketchId=id; state.skBoardIdx=0; state.skSelNode=null; state.skTab=state.skTab||'html';
+    state.sketchId=id; state.skBoardIdx='all'; state.skSelNode=null; state.skTab=state.skTab||'html';
     switchView('sketch');
     if(!silent) toast('已载入 Sketch 文件「'+a.name+'」');
   }
@@ -2036,27 +2067,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       $('#skCodeTabs').innerHTML=''; $('#skCodeOut').innerHTML='<code class="tk-com">// 上传 .sketch 源文件，这里会实时生成对应代码</code>';
       state.rawCode=null; return;
     }
-    if(state.skBoardIdx>=a.sketch.artboards.length) state.skBoardIdx=0;
+    const N=a.sketch.artboards.length;
+    if(state.skBoardIdx!=='all' && state.skBoardIdx>=N) state.skBoardIdx='all';
     $('#skAssetName').textContent=a.name;
-    $('#skDim').textContent=`${a.sketch.artboards.length} 画板 · ${fmtSize(a.size)}`;
+    $('#skDim').textContent=`${N} 画板 · ${fmtSize(a.size)}`;
     $('#skSummary').hidden=false;
-    $('#skSummary').innerHTML=`<span>SKETCH ${esc(a.sketch.appVersion||'')}</span><span>·</span><span>${a.sketch.layerCount} 图层</span><span>·</span><span>${Object.keys(a.sketch.images||{}).length} 内嵌图片</span><span>·</span><span>点击图层可定位高亮</span>`;
-    $('#skBoardBar').innerHTML=a.sketch.artboards.map((b,i)=>`<button class="sk-board-chip ${i===state.skBoardIdx?'active':''}" data-bi="${i}">${esc(b.name)} · ${b.w}×${b.h}</button>`).join('');
+    $('#skSummary').innerHTML=`<span>SKETCH ${esc(a.sketch.appVersion||'')}</span><span>·</span><span>${N} 画板</span><span>·</span><span>${a.sketch.layerCount} 图层</span><span>·</span><span>${Object.keys(a.sketch.images||{}).length} 内嵌图片</span><span>·</span><span>点击图层可定位高亮</span>`;
+    $('#skBoardBar').innerHTML=`<button class="sk-board-chip all-chip ${state.skBoardIdx==='all'?'active':''}" data-bi="all">全部画板 · ${N}</button>`+
+      a.sketch.artboards.map((b,i)=>`<button class="sk-board-chip ${i===state.skBoardIdx?'active':''}" data-bi="${i}">${esc(b.name)} · ${b.w}×${b.h}</button>`).join('');
     $('#skEmpty').hidden=true; $('#skLayerTree').hidden=false;
     renderSketchPreview(a);
     renderSketchTree(a);
     renderSketchCode(a);
   }
-  function renderSketchPreview(a){
-    const ab=a.sketch.artboards[state.skBoardIdx];
-    const wrap=$('#skPreviewWrap'), pv=$('#skPreview');
-    const maxW=Math.max(240, $('#skCanvasScroll').clientWidth-56), maxH=Math.max(240, $('#skCanvasScroll').clientHeight-56);
-    const scale=Math.min(1, maxW/ab.w, maxH/ab.h);
-    pv.innerHTML=''; pv.style.width=ab.w+'px'; pv.style.height=ab.h+'px'; pv.style.background=ab.bg; pv.style.transform=`scale(${scale})`;
-    wrap.style.width=Math.round(ab.w*scale)+'px'; wrap.style.height=Math.round(ab.h*scale)+'px'; wrap.hidden=false;
+  function skPaintNodes(ab,pv,sel){
     ab.nodes.forEach((n,i)=>{
       const el=document.createElement(n.text?'p':n.img?'img':'div');
-      el.className='sk-node'+(state.skSelNode===i?' sel':'');
+      el.className='sk-node'+(sel===i?' sel':'');
       el.dataset.ni=i;
       el.textContent=n.text?n.text.content:'';
       if(n.img) el.src=n.img;
@@ -2065,21 +2092,80 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       pv.appendChild(el);
     });
   }
+  function renderSketchPreview(a){
+    const wrap=$('#skPreviewWrap'), pv=$('#skPreview');
+    let grid=$('#skAllGrid');
+    if(state.skBoardIdx==='all'){
+      wrap.hidden=true;
+      if(!grid){ grid=document.createElement('div'); grid.id='skAllGrid'; grid.className='sk-all-grid'; $('#skCanvasScroll').appendChild(grid); }
+      grid.hidden=false;
+      const cardW=Math.max(180, Math.min(260, ($('#skCanvasScroll').clientWidth-64)/2));
+      grid.innerHTML=a.sketch.artboards.map((ab,i)=>{
+        const scale=Math.min(1,(cardW-24)/Math.max(1,ab.w), 126/Math.max(1,ab.h));
+        return `<div class="sk-all-card" data-bi="${i}"><div class="sk-all-thumb"><div class="sk-mini-wrap" style="width:${Math.round(ab.w*scale)}px;height:${Math.round(ab.h*scale)}px"><div class="sk-mini" id="skMini${i}" style="width:${ab.w}px;height:${ab.h}px;background:${ab.bg};transform:scale(${scale})"></div></div></div><div class="sk-all-cap"><strong>${esc(ab.name)}</strong><span>${ab.w}×${ab.h}</span></div></div>`;
+      }).join('');
+      a.sketch.artboards.forEach((ab,i)=>skPaintNodes(ab,document.getElementById('skMini'+i),-1));
+      return;
+    }
+    if(grid) grid.hidden=true;
+    const ab=a.sketch.artboards[state.skBoardIdx]; if(!ab) return;
+    const maxW=Math.max(240, $('#skCanvasScroll').clientWidth-56), maxH=Math.max(240, $('#skCanvasScroll').clientHeight-56);
+    const scale=Math.min(1, maxW/ab.w, maxH/ab.h);
+    pv.innerHTML=''; pv.style.width=ab.w+'px'; pv.style.height=ab.h+'px'; pv.style.background=ab.bg; pv.style.transform=`scale(${scale})`;
+    wrap.style.width=Math.round(ab.w*scale)+'px'; wrap.style.height=Math.round(ab.h*scale)+'px'; wrap.hidden=false;
+    skPaintNodes(ab,pv,state.skSelNode);
+  }
   function renderSketchTree(a){
+    if(state.skBoardIdx==='all'){
+      $('#skLayerTree').innerHTML=`<div class="inspector-title"><span>全部画板 · ARTBOARDS (${a.sketch.artboards.length})</span><span>点击画板查看图层</span></div>`+
+        a.sketch.artboards.map((b,i)=>`<div class="sk-tree-row" data-gobi="${i}">
+          <i class="sk-tree-dot" style="background:${b.bgColor||b.bg||'#6f788b'}"></i>
+          <span>${esc(b.name)}</span><span class="sk-tree-cls">${b.page?esc(b.page)+' · ':''}${b.w}×${b.h} · ${b.nodes.length} 图层</span></div>`).join('');
+      return;
+    }
     const ab=a.sketch.artboards[state.skBoardIdx];
     $('#skLayerTree').innerHTML=`<div class="inspector-title"><span>图层树 · LAYERS (${ab.nodes.length})</span><span>${esc(ab.name)}</span></div>`+
       ab.nodes.map((n,i)=>`<div class="sk-tree-row ${state.skSelNode===i?'sel':''}" data-ni="${i}">
         <i class="sk-tree-dot" style="background:${n.bgColor||n.text?.colorHex||'#6f788b'}"></i>
         <span>${esc(n.name||n.cls)}</span><span class="sk-tree-cls">${esc(n.cls)} · ${Math.round(n.w)}×${Math.round(n.h)}</span></div>`).join('');
   }
+  function generateSketchCodeAll(a,tab){
+    const ABS=a.sketch.artboards;
+    if(tab==='react'){
+      const used=new Set();
+      const comps=ABS.map((ab,i)=>{
+        let code=generateSketchCode(a,i,'react');
+        let comp=toPascal(ab.name.replace(/[^a-zA-Z0-9]+/g,' '))||('Artboard'+(i+1));
+        if(/^[0-9]/.test(comp)) comp='Artboard'+comp;
+        if(used.has(comp)) comp=comp+(i+1); used.add(comp);
+        code=code.replace(/export default function \S+/,`export ${i===0?'default ':''}function ${comp}`);
+        return code;
+      });
+      return `// ${ABS.length} 个画板 · 全部组件\n`+comps.join('\n\n');
+    }
+    if(tab==='json'){
+      return JSON.stringify({ file:a.name, artboardCount:ABS.length, artboards:ABS.map((ab,i)=>JSON.parse(generateSketchCode(a,i,'json'))) },null,2);
+    }
+    if(tab==='tokens'){
+      return `/* ${a.name} · 全部 ${ABS.length} 画板 Tokens */\n`+ABS.map((ab,i)=>`/* ${ab.name} · ${ab.w}×${ab.h} */\n`+generateSketchCode(a,i,'tokens').replace(/^:root \{/,`.sk-board-${i+1} {`)).join('\n\n');
+    }
+    return `<!-- ${esc(a.name)} · 全部 ${ABS.length} 个画板 -->\n`+ABS.map((ab,i)=>`<!-- ══ ${i+1}. ${esc(ab.name)} (${ab.w}×${ab.h}) ══ -->\n`+generateSketchCode(a,i,tab)).join('\n\n');
+  }
   function renderSketchCode(a){
     const tab=state.skTab||'html';
     const labels={html:'HTML / CSS',react:'REACT',tailwind:'TAILWIND',vue:'VUE SFC',tokens:'CSS VARIABLES',json:'LAYER JSON'};
     $('#skCodeLang').textContent=labels[tab]||'';
     $('#skCodeTabs').innerHTML=skTabLabels().map(([k,l])=>`<button class="tab ${k===tab?'active':''}" data-sktab="${k}">${l}</button>`).join('');
-    const ab=a.sketch.artboards[state.skBoardIdx];
-    $('#skCodeHint').textContent=`${esc(ab.name)} · ${ab.nodes.length} 个图层 · ${ab.w}×${ab.h}px`;
-    state.rawCode=generateSketchCode(a,state.skBoardIdx,tab);
+    const all=state.skBoardIdx==='all';
+    if(all){
+      const total=a.sketch.artboards.reduce((s,ab)=>s+ab.nodes.length,0);
+      $('#skCodeHint').textContent=`全部 ${a.sketch.artboards.length} 个画板 · ${total} 个图层`;
+      state.rawCode=generateSketchCodeAll(a,tab);
+    } else {
+      const ab=a.sketch.artboards[state.skBoardIdx];
+      $('#skCodeHint').textContent=`${esc(ab.name)} · ${ab.nodes.length} 个图层 · ${ab.w}×${ab.h}px`;
+      state.rawCode=generateSketchCode(a,state.skBoardIdx,tab);
+    }
     $('#skCodeOut').innerHTML='<code>'+highlight(state.rawCode)+'</code>';
   }
   function selectSketchNode(i){
@@ -3118,7 +3204,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
      图画转 SVG · Image Trace（类 Adobe Illustrator 图像描摹）
      颜色量化 → 二值掩膜 → 轮廓追踪 → Douglas-Peucker 简化 → 贝塞尔拟合
      ============================================================ */
-  state.tr={ img:null, name:'', w:0, h:0, data:null, mode:'color', k:6, thresh:128, smooth:3, noise:6, stroke:0, ignoreWhite:false, curve:true, view:'trace', bg:'checker', tab:'svg', svg:'', paths:0 };
+  state.tr={ img:null, name:'', w:0, h:0, origW:0, origH:0, data:null, dataUrl:'', mode:'color', k:8, thresh:128, smooth:1, noise:2, stroke:0, ignoreWhite:true, curve:true, view:'trace', bg:'checker', tab:'svg', svg:'', paths:0 };
   function trLum(r,g,b){ return 0.299*r+0.587*g+0.114*b; }
   function trKMeans(data,k){
     const N=data.length/4, step=Math.max(1,Math.floor(N/7000)), samples=[];
@@ -3198,13 +3284,26 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     for(let i=0;i<n;i++){ const c=pts[i],m=mid(c,pts[(i+1)%n]); d+=` Q${f(c[0])} ${f(c[1])} ${f(m[0])} ${f(m[1])}`; }
     return d+'Z';
   }
+  function trSample(){
+    const tr=state.tr; if(!tr.img) return;
+    const detail=tr.thresh/255;
+    const workMax=280+detail*420; // 阈值越高 → 采样越精细（280~700px）
+    const s=Math.min(2, workMax/Math.max(tr.origW,tr.origH));
+    const w=Math.max(1,Math.round(tr.origW*s)), h=Math.max(1,Math.round(tr.origH*s));
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+    g.drawImage(tr.img,0,0,w,h);
+    tr.w=w; tr.h=h; tr.data=g.getImageData(0,0,w,h).data; tr.dataUrl=c.toDataURL('image/png');
+  }
   function trVectorize(){
     const tr=state.tr; if(!tr.data) return;
     const { data, w, h, mode, k, thresh, smooth, noise, ignoreWhite, stroke, curve }=tr;
+    const detail=thresh/255;
     const N=w*h, labels=new Int32Array(N), palette=new Map();
-    const eps=smooth*0.9, minArea=noise*10;
+    const eps=smooth*0.9*(1.5-detail), minArea=noise*(2.2-detail*1.4); // 阈值越高 → 路径简化越轻、保留更多细节
     if(mode==='color'){
-      const km=trKMeans(data,k);
+      const effK=Math.max(2,Math.round(k*(0.45+detail*1.1)));
+      const km=trKMeans(data,effK);
       km.centers.forEach((c,i)=>palette.set(i,toHex(c[0],c[1],c[2])));
       for(let i=0;i<N;i++){
         const o=i*4, r=data[o],g=data[o+1],b=data[o+2];
@@ -3232,7 +3331,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     } else { // line · Sobel 边缘
       const gray=new Float32Array(N);
       for(let i=0;i<N;i++){ const o=i*4; gray[i]=trLum(data[o],data[o+1],data[o+2]); }
-      const et=thresh*2.1;
+      const et=(255-thresh)*1.6+8; // 阈值越高 → 边缘阈值越低 → 细节越多
       for(let y=0;y<h;y++) for(let x=0;x<w;x++){
         const i=y*w+x; if(data[i*4+3]<20){labels[i]=-1;continue;}
         const gx=(x>0&&x<w-1)?(-gray[i-w-1]-2*gray[i-1]-gray[i+w-1]+gray[i-w+1]+2*gray[i+1]+gray[i+w+1]):0;
@@ -3286,22 +3385,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
   function trLoadFile(file,silent){
     loadImage(file).then(img=>{
-      const max=380, s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
-      const w=Math.max(1,Math.round(img.naturalWidth*s)), h=Math.max(1,Math.round(img.naturalHeight*s));
-      const c=document.createElement('canvas'); c.width=w; c.height=h;
-      const g=c.getContext('2d'); g.drawImage(img,0,0,w,h);
       const tr=state.tr;
-      tr.img=img; tr.name=file.name.replace(/\.[^.]+$/,''); tr.w=w; tr.h=h;
+      tr.img=img; tr.name=file.name.replace(/\.[^.]+$/,'');
       tr.origW=img.naturalWidth; tr.origH=img.naturalHeight;
-      tr.data=g.getImageData(0,0,w,h).data; tr.dataUrl=c.toDataURL('image/png');
-      trVectorize();
+      trSample(); trVectorize();
       if(!silent) toast('已描摹为 SVG');
     }).catch(()=>toast('图片读取失败','info'));
   }
   function trSyncParams(){
     const m=state.tr.mode;
     $('#trKField').hidden=!(m==='color'||m==='gray');
-    $('#trThreshField').hidden=m!=='bw'&&m!=='line';
+  }
+  let trThreshTimer=null;
+  function trOnThreshold(){
+    $('#trThreshVal').textContent=state.tr.thresh;
+    if(!state.tr.img) return;
+    clearTimeout(trThreshTimer);
+    trThreshTimer=setTimeout(()=>{ trSample(); trVectorize(); },70);
   }
   function bindTrace(){
     $('#trDrop').addEventListener('click',()=>$('#trInput').click());
@@ -3313,9 +3413,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       trSyncParams(); if(state.tr.data) trVectorize();
     }));
     const bindRange=(id,val,key)=>{ $(id).addEventListener('input',e=>{ state.tr[key]=+e.target.value; $(val).textContent=e.target.value; if(state.tr.data) trVectorize(); }); };
-    bindRange('#trK','#trKVal','k'); bindRange('#trThresh','#trThreshVal','thresh');
+    bindRange('#trK','#trKVal','k');
     bindRange('#trSmooth','#trSmoothVal','smooth'); bindRange('#trNoise','#trNoiseVal','noise');
     bindRange('#trStroke','#trStrokeVal','stroke');
+    $('#trThresh').addEventListener('input',e=>{ state.tr.thresh=+e.target.value; trOnThreshold(); });
     $('#trIgnoreWhite').addEventListener('change',e=>{ state.tr.ignoreWhite=e.target.checked; if(state.tr.data) trVectorize(); });
     $('#trCurve').addEventListener('change',e=>{ state.tr.curve=e.target.checked; if(state.tr.data) trVectorize(); });
     $('#trRun').addEventListener('click',()=>{ if(state.tr.data) { trVectorize(); toast('已重新描摹'); } else $('#trInput').click(); });
@@ -3493,12 +3594,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     // Sketch view events
     $('#skBoardBar').addEventListener('click', e=>{
       const c=e.target.closest('[data-bi]'); if(!c)return;
-      state.skBoardIdx=+c.dataset.bi; state.skSelNode=null; renderSketch();
+      state.skBoardIdx=c.dataset.bi==='all'?'all':+c.dataset.bi; state.skSelNode=null; renderSketch();
     });
     $('#skPreview').addEventListener('click', e=>{
       const n=e.target.closest('.sk-node'); if(n) selectSketchNode(+n.dataset.ni);
     });
+    const skAllClick=e=>{
+      const c=e.target.closest('.sk-all-card'); if(!c)return;
+      state.skBoardIdx=+c.dataset.bi; state.skSelNode=null; renderSketch();
+    };
+    $('#view-sketch').addEventListener('click', e=>{ if(e.target.closest('#skAllGrid')) skAllClick(e); });
     $('#skLayerTree').addEventListener('click', e=>{
+      const g=e.target.closest('[data-gobi]'); if(g){ state.skBoardIdx=+g.dataset.gobi; state.skSelNode=null; renderSketch(); return; }
       const r=e.target.closest('[data-ni]'); if(r) selectSketchNode(+r.dataset.ni);
     });
     $('#skCodeTabs').addEventListener('click', e=>{
@@ -3558,7 +3665,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     requestAnimationFrame(()=>$$('.reveal').forEach(el=>el.classList.add('in')));
     // 默认进入 Sketch 转码视图，展示源文件直接转码能力
     const firstSk = state.assets.find(a=>a.kind==='sketch');
-    if (firstSk) { state.sketchId=firstSk.id; state.skBoardIdx=0; state.skTab='html'; switchView('sketch'); }
+    if (firstSk) { state.sketchId=firstSk.id; state.skBoardIdx='all'; state.skTab='html'; switchView('sketch'); }
     else {
       const first = state.assets.find(a=>a.kind==='design');
       if (first) { state.currentId = first.id; state.selectedBoxId = first.boxes?.[0]?.id || null; renderStudio(); }
