@@ -356,9 +356,15 @@ button:disabled{opacity:.42;cursor:not-allowed}
 /* Sketch view */
 .sketch-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);gap:16px;height:100%;min-height:0}
 .sk-artboard-bar{display:flex;gap:6px;padding:10px 15px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap;align-items:center}
-.sk-board-chip{padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:600;min-height:32px;transition:all var(--dur-fast)}
+.sk-board-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:600;min-height:32px;transition:all var(--dur-fast)}
 .sk-board-chip:hover{color:var(--text);border-color:var(--line-strong)}
 .sk-board-chip.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sk-board-del{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-right:-5px;border-radius:5px;color:var(--text-2);opacity:0;transition:all var(--dur-fast);flex:none;cursor:pointer}
+.sk-board-chip:hover .sk-board-del,.sk-board-del:focus-visible{opacity:1}
+.sk-board-del:hover{color:var(--danger);background:rgba(255,107,122,.14)}
+.sk-board-chip.active .sk-board-del{color:rgba(18,22,4,.62)}
+.sk-board-chip.active .sk-board-del:hover{color:#b4233a;background:rgba(255,255,255,.32)}
+.sk-board-del svg{width:12px;height:12px}
 .sk-canvas-scroll{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:26px;background:radial-gradient(circle at center,rgba(200,255,77,.035),transparent 60%),repeating-linear-gradient(0deg,transparent,transparent 23px,rgba(255,255,255,.02) 23px,rgba(255,255,255,.02) 24px),repeating-linear-gradient(90deg,transparent,transparent 23px,rgba(255,255,255,.02) 23px,rgba(255,255,255,.02) 24px)}
 .sk-preview-wrap{position:relative;box-shadow:var(--shadow-3);border:1px solid var(--line-strong);line-height:0;flex:none}
 .sk-preview{position:relative;overflow:hidden;transform-origin:top left}
@@ -367,8 +373,17 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .sk-node.sel{outline:2px solid var(--accent);outline-offset:-1px;z-index:99!important}
 .sk-layer-tree{border-top:1px solid var(--line);background:var(--bg-elev);flex:none;max-height:190px;overflow:auto;padding:10px 15px}
 .sk-all-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-content:start;width:100%;padding:4px 0}
-.sk-all-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;cursor:pointer;transition:all var(--dur-fast)}
+.sk-all-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;cursor:pointer;transition:all var(--dur-fast)}
 .sk-all-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-2)}
+.sk-all-del{position:absolute;top:8px;right:8px;z-index:4;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:rgba(22,25,32,.88);border:1px solid var(--line-strong);color:var(--text-2);opacity:0;transition:all var(--dur-fast);cursor:pointer}
+.sk-all-card:hover .sk-all-del,.sk-all-del:focus-visible{opacity:1}
+.sk-all-del:hover{color:var(--danger);border-color:rgba(255,107,122,.45);background:rgba(255,107,122,.12)}
+.sk-all-del svg{width:13px;height:13px}
+.sk-tree-del{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;color:var(--text-3);opacity:0;transition:all var(--dur-fast);flex:none;cursor:pointer}
+.sk-tree-row:hover .sk-tree-del,.sk-tree-del:focus-visible{opacity:1}
+.sk-tree-del:hover{color:var(--danger);background:rgba(255,107,122,.12)}
+.sk-tree-del svg{width:12px;height:12px}
+.sk-empty-boards{color:var(--text-3);font-size:12.5px;text-align:center;padding:34px 16px;grid-column:1/-1}
 .sk-all-thumb{height:150px;display:grid;place-items:center;overflow:hidden;padding:12px;background:repeating-conic-gradient(#1d212b 0% 25%,#171a22 0% 50%) 50%/14px 14px}
 .sk-all-thumb .sk-mini-wrap{position:relative;box-shadow:var(--shadow-1);line-height:0;flex:none}
 .sk-all-thumb .sk-mini{position:relative;overflow:hidden;transform-origin:top left}
@@ -507,6 +522,9 @@ button:disabled{opacity:.42;cursor:not-allowed}
   animation:toastIn var(--dur-base) var(--ease);display:flex;align-items:center;gap:9px;
 }
 .toast svg{width:15px;height:15px;color:var(--accent);flex:none}
+.toast-undo{pointer-events:auto}
+.toast-undo-btn{margin-left:auto;padding:3px 9px;border-radius:6px;border:1px solid rgba(200,255,77,.35);background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:600;white-space:nowrap;transition:all var(--dur-fast)}
+.toast-undo-btn:hover{background:var(--accent);color:var(--accent-ink)}
 @keyframes toastIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 
 /* Global drag overlay */
@@ -1156,6 +1174,21 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     el.querySelector('span').textContent = msg;
     $('#toastStack').appendChild(el);
     setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(16px)'; el.style.transition = 'all .25s'; setTimeout(() => el.remove(), 260); }, 2400);
+  }
+  function toastUndo(msg, onUndo) {
+    const el = document.createElement('div');
+    el.className = 'toast toast-undo';
+    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span></span><button type="button" class="toast-undo-btn">撤销</button>';
+    el.querySelector('span').textContent = msg;
+    let closed = false;
+    const dismiss = () => {
+      if (closed) return; closed = true;
+      el.style.opacity = '0'; el.style.transform = 'translateX(16px)'; el.style.transition = 'all .25s';
+      setTimeout(() => el.remove(), 260);
+    };
+    el.querySelector('.toast-undo-btn').addEventListener('click', () => { dismiss(); onUndo(); });
+    $('#toastStack').appendChild(el);
+    setTimeout(dismiss, 5000);
   }
 
   /* ---------- Color utilities ---------- */
@@ -2207,6 +2240,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   /* ---------- Sketch Preview & Render ---------- */
+  const BOARD_DEL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>';
   function skTabLabels(){ return [['html','HTML + CSS'],['react','React'],['tailwind','Tailwind'],['vue','Vue SFC'],['tokens','CSS Tokens'],['json','图层 JSON']]; }
   function currentSketch(){ return state.assets.find(a=>a.id===state.sketchId && (a.kind==='sketch'||a.kind==='figma')) || null; }
   function openSketch(id, silent){
@@ -2239,7 +2273,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     $('#skCodeTitle').textContent=a.kind==='figma'?'Figma 转码输出':'Sketch 转码输出';
     $('#skSummary').innerHTML=`<span>${srcTag} ${esc(a.sketch.appVersion||'')}</span><span>·</span><span>${N} 画板</span><span>·</span><span>${a.sketch.layerCount} 图层</span><span>·</span><span>${Object.keys(a.sketch.images||{}).length} 内嵌图片</span><span>·</span><span>点击图层可定位高亮</span>`;
     $('#skBoardBar').innerHTML=`<button class="sk-board-chip all-chip ${state.skBoardIdx==='all'?'active':''}" data-bi="all">全部画板 · ${N}</button>`+
-      a.sketch.artboards.map((b,i)=>`<button class="sk-board-chip ${i===state.skBoardIdx?'active':''}" data-bi="${i}">${esc(b.name)} · ${b.w}×${b.h}</button>`).join('');
+      a.sketch.artboards.map((b,i)=>`<button class="sk-board-chip ${i===state.skBoardIdx?'active':''}" data-bi="${i}"><span>${esc(b.name)} · ${b.w}×${b.h}</span><span class="sk-board-del" data-delboard="${i}" role="button" tabindex="0" title="删除画板" aria-label="删除画板 ${esc(b.name)}">${BOARD_DEL_ICON}</span></button>`).join('');
     $('#skEmpty').hidden=true; $('#skLayerTree').hidden=false;
     renderSketchPreview(a);
     renderSketchTree(a);
@@ -2265,10 +2299,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if(!grid){ grid=document.createElement('div'); grid.id='skAllGrid'; grid.className='sk-all-grid'; $('#skCanvasScroll').appendChild(grid); }
       grid.hidden=false;
       const cardW=Math.max(180, Math.min(260, ($('#skCanvasScroll').clientWidth-64)/2));
-      grid.innerHTML=a.sketch.artboards.map((ab,i)=>{
+      grid.innerHTML=a.sketch.artboards.length ? a.sketch.artboards.map((ab,i)=>{
         const scale=Math.min(1,(cardW-24)/Math.max(1,ab.w), 126/Math.max(1,ab.h));
-        return `<div class="sk-all-card" data-bi="${i}"><div class="sk-all-thumb"><div class="sk-mini-wrap" style="width:${Math.round(ab.w*scale)}px;height:${Math.round(ab.h*scale)}px"><div class="sk-mini" id="skMini${i}" style="width:${ab.w}px;height:${ab.h}px;background:${ab.bg};transform:scale(${scale})"></div></div></div><div class="sk-all-cap"><strong>${esc(ab.name)}</strong><span>${ab.w}×${ab.h}</span></div></div>`;
-      }).join('');
+        return `<div class="sk-all-card" data-bi="${i}"><span class="sk-all-del" data-delboard="${i}" role="button" tabindex="0" title="删除画板" aria-label="删除画板 ${esc(ab.name)}">${BOARD_DEL_ICON}</span><div class="sk-all-thumb"><div class="sk-mini-wrap" style="width:${Math.round(ab.w*scale)}px;height:${Math.round(ab.h*scale)}px"><div class="sk-mini" id="skMini${i}" style="width:${ab.w}px;height:${ab.h}px;background:${ab.bg};transform:scale(${scale})"></div></div></div><div class="sk-all-cap"><strong>${esc(ab.name)}</strong><span>${ab.w}×${ab.h}</span></div></div>`;
+      }).join('') : '<div class="sk-empty-boards">已删除全部画板，可点击右上角「撤销」恢复</div>';
       a.sketch.artboards.forEach((ab,i)=>skPaintNodes(ab,document.getElementById('skMini'+i),-1));
       return;
     }
@@ -2285,7 +2319,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       $('#skLayerTree').innerHTML=`<div class="inspector-title"><span>全部画板 · ARTBOARDS (${a.sketch.artboards.length})</span><span>点击画板查看图层</span></div>`+
         a.sketch.artboards.map((b,i)=>`<div class="sk-tree-row" data-gobi="${i}">
           <i class="sk-tree-dot" style="background:${b.bgColor||b.bg||'#6f788b'}"></i>
-          <span>${esc(b.name)}</span><span class="sk-tree-cls">${b.page?esc(b.page)+' · ':''}${b.w}×${b.h} · ${b.nodes.length} 图层</span></div>`).join('');
+          <span>${esc(b.name)}</span><span class="sk-tree-cls">${b.page?esc(b.page)+' · ':''}${b.w}×${b.h} · ${b.nodes.length} 图层</span><span class="sk-tree-del" data-delboard="${i}" role="button" tabindex="0" title="删除画板" aria-label="删除画板 ${esc(b.name)}">${BOARD_DEL_ICON}</span></div>`).join('');
       return;
     }
     const ab=a.sketch.artboards[state.skBoardIdx];
@@ -2338,6 +2372,37 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const a=currentSketch(); if(!a) return;
     $$('#skPreview .sk-node').forEach(el=>el.classList.toggle('sel', +el.dataset.ni===state.skSelNode));
     $$('#skLayerTree .sk-tree-row').forEach(el=>el.classList.toggle('sel', +el.dataset.ni===state.skSelNode));
+  }
+  async function refreshSketchThumb(a){
+    const first=a.sketch.artboards[0];
+    if(first){ try{ a.thumb=await skThumbOf(first); }catch(e){} }
+    revokeUrl(a.id);
+  }
+  function deleteSketchBoard(idx, a){
+    if(!a || !a.sketch) return;
+    const abs=a.sketch.artboards;
+    if(idx<0 || idx>=abs.length) return;
+    const removed=abs[idx], name=removed.name||'未命名画板';
+    abs.splice(idx,1);
+    a.sketch.layerCount=abs.reduce((s,ab)=>s+(ab.nodes?.length||0),0);
+    if(state.skBoardIdx!=='all'){
+      if(state.skBoardIdx===idx) state.skBoardIdx='all';
+      else if(state.skBoardIdx>idx) state.skBoardIdx--;
+    }
+    state.skSelNode=null;
+    dbPut(a);
+    renderSketch();
+    if(idx===0 || abs.length===0) refreshSketchThumb(a).then(()=>renderLibrary());
+    else renderLibrary();
+    toastUndo(`已删除画板「${name}」`, ()=>{
+      abs.splice(idx,0,removed);
+      a.sketch.layerCount=abs.reduce((s,ab)=>s+(ab.nodes?.length||0),0);
+      state.skBoardIdx=idx; state.skSelNode=null;
+      dbPut(a);
+      renderSketch();
+      refreshSketchThumb(a).then(()=>renderLibrary());
+      toast('已恢复画板');
+    });
   }
 
   /* ---------- Seed example .sketch (real Sketch file format) ---------- */
@@ -3802,6 +3867,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
 
     // Sketch view events
+    $('#view-sketch').addEventListener('click', e=>{
+      const del=e.target.closest('[data-delboard]'); if(!del) return;
+      e.stopPropagation(); e.preventDefault();
+      const a=currentSketch(); if(a) deleteSketchBoard(+del.dataset.delboard, a);
+    }, true);
+    $('#view-sketch').addEventListener('keydown', e=>{
+      if(e.key!=='Enter' && e.key!==' ') return;
+      const del=e.target.closest('[data-delboard]'); if(!del) return;
+      e.preventDefault(); e.stopPropagation(); del.click();
+    }, true);
     $('#skBoardBar').addEventListener('click', e=>{
       const c=e.target.closest('[data-bi]'); if(!c)return;
       state.skBoardIdx=c.dataset.bi==='all'?'all':+c.dataset.bi; state.skSelNode=null; renderSketch();
